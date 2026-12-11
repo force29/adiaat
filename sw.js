@@ -1,6 +1,6 @@
 // Aidat Takip Pro - service worker
 // Sürüm değiştirince eski önbellek silinir (yalnızca 'aidat-' ile başlayanlar; yönetici uygulamasının önbelleğine dokunmaz). Uygulamayı güncellediğinizde v numarasını artırın.
-const CACHE = 'aidat-v2';
+const CACHE = 'aidat-v4';
 const FILES = [
   './',
   './index.html',
