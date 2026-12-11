@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aidat Takip Pro</title>
+<meta name="theme-color" content="#3730a3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aidat">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%233730a3'/%3E%3Cpath d='M18 31 L32 19 L46 31 V45 H18 Z' fill='%23ffffff'/%3E%3Crect x='28' y='34' width='8' height='11' rx='2' fill='%233730a3'/%3E%3Ccircle cx='46' cy='44' r='11' fill='%23047857' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M41.5 44.5 L44.8 47.8 L51 41' fill='none' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>:root{
+  --bg:#f2f4f9;--surface:#ffffff;--ink:#111827;--muted:#4b5563;--line:#dfe4ee;
+  --accent:#3730a3;--accent-ink:#ffffff;
+  --ok:#047857;--ok-bg:#e3f6ee;--late:#b91c1c;--late-bg:#fdeaea;--warn:#92400e;--warn-bg:#fff3d6;--info:#3730a3;--info-bg:#e8e9fb;--idle:#475569;--idle-bg:#eef1f6;
+  --bar:#e5e9f2;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1020;--surface:#141b30;--ink:#f3f5fb;--muted:#b4bdd3;--line:#27324f;
+  --accent:#a5acff;--accent-ink:#0b1020;
+  --ok:#5eead4;--ok-bg:#0f2f2c;--late:#fca5a5;--late-bg:#3a1618;--warn:#fcd34d;--warn-bg:#35280b;--info:#a5acff;--info-bg:#1e2350;--idle:#b4bdd3;--idle-bg:#1b233d;
+  --bar:#232d4a;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:820px;margin:0 auto;padding:1rem .9rem 3rem}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1{font-size:1.5rem;line-height:1.2;margin:0}
+h2{font-size:1.2rem;margin:0}
+.muted{color:var(--muted)}
+
+/* Üst bölüm */
+.top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.btn{min-height:2.75rem;min-width:2.75rem;padding:.45rem .95rem;border-radius:.8rem;border:2px solid var(--line);background:var(--surface);font-weight:700}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.year{display:flex;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:.8rem}
+.year .btn{border:0;background:transparent;font-size:1.3rem;padding:.2rem .8rem}
+.year b{min-width:4rem;text-align:center;font-size:1.15rem}
+
+/* Kartlar */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;margin-bottom:1.1rem;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.05)}
+.card-h{padding:1rem 1.1rem .2rem}
+.card-h p{margin:.1rem 0 0}
+.pad{padding:1.1rem}
+
+/* Durum şeridi */
+.banner{display:flex;gap:.9rem;align-items:center;margin:.8rem 1.1rem 0;padding:1rem 1.1rem;border-radius:1rem;border:2px solid}
+.banner .ic{flex:none;width:2.9rem;height:2.9rem;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-weight:800;background:var(--surface)}
+.banner strong{display:block;font-size:1.35rem;line-height:1.25}
+.banner span{display:block;font-size:.95rem}
+.b-ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.b-late{background:var(--late-bg);border-color:var(--late);color:var(--late)}
+.b-adv{background:var(--info-bg);border-color:var(--info);color:var(--info)}
+.banner .ink{color:var(--ink)}
+
+/* Özet */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:1rem 1.1rem 0}
+.sum div{background:var(--bg);border-radius:.9rem;padding:.7rem .8rem}
+.sum small{display:block;color:var(--muted);font-size:.8rem}
+.sum b{font-size:1.1rem}
+.sum .paid-txt small,.sum .paid-txt b{color:var(--ok)}
+.sum .debt-txt small,.sum .debt-txt b{color:var(--late)}
+.prog{padding:.9rem 1.1rem 0}
+.prog .t{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:.3rem}
+.track{height:.85rem;border-radius:1rem;background:var(--bar);overflow:hidden}
+.track i{display:block;height:100%;border-radius:1rem;background:var(--ok)}
+
+/* Aylar */
+.sec{padding:1.1rem 1.1rem .4rem;font-size:1.1rem;font-weight:800}
+.months{list-style:none;margin:0;padding:0 1.1rem 1.1rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.m{border:2px solid var(--line);border-radius:.9rem;padding:.7rem .8rem;background:var(--surface)}
+.m.now{box-shadow:0 0 0 3px var(--accent)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.mh b{font-size:1.05rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;font-weight:700;font-size:.85rem;padding:.2rem .6rem;border-radius:2rem;text-align:right}
+.s-paid .chip{background:var(--ok-bg);color:var(--ok)}
+.s-part .chip{background:var(--warn-bg);color:var(--warn)}
+.s-late .chip{background:var(--late-bg);color:var(--late)}
+.s-wait .chip,.s-none .chip{background:var(--idle-bg);color:var(--idle)}
+.s-late{border-color:var(--late)}
+.mv{margin:.35rem 0 .45rem;font-size:.95rem}
+.mv span{color:var(--muted)}
+.mb{height:.5rem;border-radius:1rem;background:var(--bar);overflow:hidden}
+.mb i{display:block;height:100%;background:var(--ok)}
+.s-part .mb i{background:#d97706}
+.s-late .mb i{background:var(--late)}
+.tag{font-size:.75rem;font-weight:800;background:var(--accent);color:var(--accent-ink);padding:.05rem .45rem;border-radius:.5rem;margin-left:.4rem;vertical-align:1px}
+
+/* Ödemeler */
+.pays{list-style:none;margin:0 1.1rem 1.1rem;padding:0;border:1px solid var(--line);border-radius:.9rem}
+.pays li{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.75rem .9rem}
+.pays li+li{border-top:1px solid var(--line)}
+.pays small{display:block;color:var(--muted)}
+.empty{padding:1.2rem;text-align:center;color:var(--muted)}
+
+/* Giriş formu */
+label{display:block;font-weight:700;margin-bottom:.9rem}
+label span{display:block;margin-bottom:.3rem}
+input{font:inherit;font-size:max(16px,1rem);width:100%;min-height:3rem;padding:.55rem .8rem;border-radius:.8rem;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.err{color:var(--late);font-weight:700;margin:.8rem 0 0}
+.foot{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;color:var(--muted);font-size:.85rem}
+
+@media (max-width:620px){
+  .months{grid-template-columns:1fr}
+  .sum{grid-template-columns:1fr}
+  .sum div{display:flex;justify-content:space-between;align-items:center}
+  .banner strong{font-size:1.2rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:.65rem">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+        <rect x="4" y="4" width="56" height="56" rx="14" fill="#3730a3"/>
+        <path d="M18 31 L32 19 L46 31 V45 H18 Z" fill="#ffffff"/>
+        <rect x="28" y="34" width="8" height="11" rx="2" fill="#3730a3"/>
+        <circle cx="46" cy="44" r="11" fill="#047857" stroke="#ffffff" stroke-width="2.5"/>
+        <path d="M41.5 44.5 L44.8 47.8 L51 41" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+	<h1 id="title">Aidat Takip Pro (Konut Sakini Modülü)</h1>
+        <div class="muted" id="sub"></div>
+      </div>
+    </div>
+  <div class="tools noprint" id="tools" hidden>
+      <button class="btn" id="fsm" aria-label="Yazıyı küçült">A−</button>
+      <button class="btn" id="fsp" aria-label="Yazıyı büyüt">A+</button>
+    </div>
+  </div>
+
+  <div class="top noprint" id="yw" hidden>
+    <div class="year" role="group" aria-label="Yıl seçimi">
+      <button class="btn" id="prev" aria-label="Önceki yıl">‹</button>
+      <b id="year"></b>
+      <button class="btn" id="next" aria-label="Sonraki yıl">›</button>
+    </div>
+    <button class="btn" id="today" aria-pressed="true">Bu yıl</button>
+  </div>
+
+  <div class="card pad" id="login" hidden>
+    <h2 style="margin-bottom:.4rem" id="welcome"></h2>
+    <p class="muted" style="margin:0 0 1rem">Giriş yapabilmek için lütfen yöneticinizden aldığınız <b>Sakin Kodunu</b> aşağıdaki bölüme yazınız.</p>
+    <label id="urlbox" hidden><span>Bağlantı adresi (yöneticinizden alın)</span><input id="wurl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="none"></label>
+    <label><span>Sakin kodu</span><input id="code" placeholder="Örnek: K7M2QX9A" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.08em"></label>
+    <button class="btn pri" id="go" style="width:100%">Giriş Yap</button>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+
+  <div id="offnote" class="card pad" hidden role="status" style="border-color:var(--warn);background:var(--warn-bg);color:var(--warn);font-weight:700"></div>
+  <div id="view" aria-live="polite"></div>
+
+  <div class="foot noprint" id="foot" hidden>
+    <span id="upd"></span>
+    <span><button class="btn" id="print">Yazdır</button> <button class="btn" id="refresh">Yenile</button> <button class="btn" id="logout">Çıkış</button></span>
+  </div>
+</div>
+
+<script>
+// Yönetici: Apps Script web uygulaması adresini buraya yazarsanız sakinler yalnızca kodlarını girer.
+var WEBAPP_URL = '';
+// Yönetici: Site adını buraya yazabilirsiniz.
+var SITE_NAME = ' Aidat Takip Uygulamasına';
+
+var NOW = new Date(), NY = NOW.getFullYear(), NM = NOW.getMonth(), Y = NY;
+var MF = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+var KEY = 'aidat-sakin-v2', st = { u: '', c: '', fs: 1 }, data = null;
+var SIZES = [14, 16, 19, 23];
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n){ return (Math.round(n * 100) / 100).toLocaleString('tr-TR') + ' ₺'; }
+function fmtDate(s){ return new Date(s + 'T00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); }
+function isDue(y, m){ return y < NY || (y === NY && m <= NM); }
+try { var sj = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sj) st = Object.assign(st, sj); } catch (e) {}
+var q = new URLSearchParams(location.search);
+if (q.get('u')) st.u = q.get('u');
+if (q.get('k')) st.c = q.get('k');
+function store(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function base(){ return WEBAPP_URL || st.u; }
+function applySize(){ document.documentElement.style.fontSize = SIZES[st.fs] + 'px'; }
+applySize();
+
+function showLogin(msg){
+  data = null;
+  $('login').hidden = false; $('yw').hidden = true; $('foot').hidden = true; $('tools').hidden = true;
+  $('view').innerHTML = ''; $('sub').textContent = '';
+  $('welcome').textContent = (SITE_NAME ? SITE_NAME + '  ' : '') + 'Hoş geldiniz!';
+  $('code').value = st.c || '';
+  $('err').textContent = msg || '';
+  $('offnote').hidden = true;
+  $('urlbox').hidden = !!WEBAPP_URL;
+  if (!WEBAPP_URL) $('wurl').value = st.u || '';
+}
+function load(){
+  if (!base()) { showLogin(''); return; }
+  if (!st.c) { showLogin(''); return; }
+  $('login').hidden = true; $('err').textContent = '';
+  $('view').innerHTML = '<div class="card"><div class="empty">Bilgileriniz yükleniyor…</div></div>';
+  var u = base(); u += (u.indexOf('?') < 0 ? '?' : '&') + 'action=resident&code=' + encodeURIComponent(st.c);
+  fetch(u).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) throw new Error((j && j.error) || 'Beklenmeyen yanıt.');
+    data = j.data;
+    $('offnote').hidden = true;
+    st.cache = { c: st.c, data: j.data, updated: j.updated || '' }; store();
+    // Giriş başarılı: kod artık cihazda kayıtlı, adres çubuğundan ve geçmişten silinsin
+    try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    $('upd').textContent = j.updated ? 'Son güncelleme: ' + new Date(j.updated).toLocaleString('tr-TR') : '';
+    render();
+  }).catch(function(e){
+    if (e && e.name === 'TypeError' && st.cache && st.cache.c === st.c && st.cache.data) {
+      data = st.cache.data;
+      $('offnote').textContent = 'İnternet bağlantısı yok. Son kaydedilen bilgiler gösteriliyor' + (st.cache.updated ? ' (' + new Date(st.cache.updated).toLocaleString('tr-TR') + ').' : '.');
+      $('offnote').hidden = false;
+      render();
+      return;
+    }
+    showLogin('Giriş yapılamadı. ' + (e && e.message ? e.message + ' ' : '') + 'Kodu ve bağlantı adresini kontrol edin; sorun sürerse yöneticinize haber verin.');
+  });
+}
+
+function monthState(yr, m){
+  var nd = yr.need[m], cv = yr.cov[m], due = isDue(Y, m);
+  var ex = nd <= 0.004 && ((yr.tp && yr.tp[m]) || 0) > 0.004;
+  var zm = nd <= 0.004 && !!(yr.zm && yr.zm[m]) && due;
+  if (ex) return { cls: 's-paid', chip: '✓ Ödeme alındı', pct: 100, val: '' };
+  if (zm) return { cls: 's-paid', chip: '✓ Bu ay aidat yok', pct: 100, val: '' };
+  if (nd <= 0.004) return { cls: 's-none', chip: 'Aidat yok', pct: 0, val: '' };
+  var rest = Math.max(0, nd - cv), pct = Math.min(100, cv / nd * 100);
+  if (cv >= nd - 0.004) return { cls: 's-paid', chip: '✓ Ödendi', pct: 100, val: fmt(nd) };
+  if (cv > 0.004) return { cls: due ? 's-late' : 's-part', chip: (due ? '! Eksik ödeme · ' : '◐ Kısmen ödendi · ') + fmt(rest) + ' kaldı', pct: pct, val: fmt(cv) + ' <span>/ ' + fmt(nd) + '</span>' };
+  if (due) return { cls: 's-late', chip: '! Gecikmiş · ' + fmt(nd), pct: 0, val: '0 ₺ <span>/ ' + fmt(nd) + '</span>' };
+  return { cls: 's-wait', chip: '◷ Vadesi gelmedi', pct: 0, val: '<span>Ödenecek: ' + fmt(nd) + '</span>' };
+}
+
+function render(){
+  if (!data) return;
+  $('yw').hidden = false; $('foot').hidden = false; $('tools').hidden = false;
+  $('year').textContent = Y;
+  $('today').setAttribute('aria-pressed', Y === NY);
+  $('title').textContent = data.name || 'Aidat durumum';
+  $('sub').textContent = 'Aidat ve ödeme durumunuz';
+  var flats = data.flats || [];
+  $('view').innerHTML = flats.map(function(f){
+    var yr = f.years && f.years[String(Y)];
+    var h = '<section class="card"><div class="card-h"><h2>' + esc((f.block ? f.block + ' · ' : '') + 'Daire ' + f.no) + '</h2>' + (f.owner ? '<p class="muted">' + esc(f.owner) + '</p>' : '') + '</div>';
+    if (!yr) return h + '<div class="empty">' + Y + ' yılı için kayıt bulunmuyor.</div></section>';
+    var need = 0, paid = 0, lateMonths = 0, m;
+    yr.need.forEach(function(x){ need += x; });
+    yr.pays.forEach(function(p){ paid += p.a; });
+    for (m = 0; m < 12; m++) { if (isDue(Y, m) && yr.need[m] - yr.cov[m] > 0.004) lateMonths++; }
+    var pct = need > 0.004 ? Math.min(100, Math.round(paid / need * 100)) : 0;
+    // Büyük durum şeridi
+    if (yr.debt > 0.004) {
+      h += '<div class="banner b-late" role="status"><div class="ic" aria-hidden="true">!</div><div><strong>Ödemeniz gereken tutar: ' + fmt(yr.debt) + '</strong><span class="ink">' + (lateMonths ? lateMonths + ' ay için eksik ya da gecikmiş ödeme var.' : 'Önceki dönemden kalan borç var.') + '</span></div></div>';
+    } else if (yr.sur > 0.004) {
+      h += '<div class="banner b-adv" role="status"><div class="ic" aria-hidden="true">+</div><div><strong>Peşin ödemeniz var: ' + fmt(yr.sur) + '</strong><span class="ink">Bu tutar sonraki aylardan düşülecek.</span></div></div>';
+    } else {
+      h += '<div class="banner b-ok" role="status"><div class="ic" aria-hidden="true">✓</div><div><strong>Borcunuz yok. Teşekkürler!</strong><span class="ink">Şu ana kadarki tüm ödemeleriniz tamam.</span></div></div>';
+    }
+    if (yr.ci) h += '<p class="muted" style="margin:.7rem 1.1rem 0;font-size:.9rem">Önceki dönemden devreden bakiye: <b>' + (yr.ci > 0 ? fmt(yr.ci) + ' borç' : fmt(-yr.ci) + ' avans') + '</b></p>';
+    h += '<div class="sum"><div><small>Yıllık aidat</small><b>' + fmt(need) + '</b></div><div class="paid-txt"><small>Ödediğiniz</small><b>' + fmt(paid) + '</b></div><div class="debt-txt"><small>Kalan borç</small><b>' + (yr.debt > 0.004 ? fmt(yr.debt) : '0 ₺') + '</b></div></div>';
+    h += '<div class="prog"><div class="t"><span>Yıllık ödemenin tamamlanma oranı</span><b>%' + pct + '</b></div><div class="track" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div>';
+    // Aylar
+    h += '<div class="sec">Aylık durum</div><ol class="months">';
+    for (m = 0; m < 12; m++) {
+      var s = monthState(yr, m), isNow = (Y === NY && m === NM);
+      h += '<li class="m ' + s.cls + (isNow ? ' now' : '') + '"><div class="mh"><b>' + MF[m] + (isNow ? '<span class="tag">Bu ay</span>' : '') + '</b><span class="chip">' + s.chip + '</span></div>'
+        + (s.val ? '<div class="mv">' + s.val + '</div>' : '<div class="mv">&nbsp;</div>')
+        + '<div class="mb" aria-hidden="true"><i style="width:' + s.pct + '%"></i></div></li>';
+    }
+    h += '</ol><div class="sec">Ödeme geçmişi</div>';
+    h += yr.pays.length ? '<ul class="pays">' + yr.pays.map(function(p){
+      return '<li><div><b>' + esc(fmtDate(p.d)) + '</b><small>' + (p.m >= 0 ? MF[p.m] + ' ayı için' : 'Genel ödeme') + '</small></div><b>' + fmt(p.a) + '</b></li>';
+    }).join('') + '</ul>' : '<div class="empty">' + Y + ' yılında kayıtlı ödemeniz yok.</div>';
+    return h + '</section>';
+  }).join('') || '<div class="card"><div class="empty">Bu koda bağlı daire bulunamadı. Kodu yöneticinizle kontrol edin.</div></div>';
+}
+
+$('go').onclick = function(){
+  st.c = $('code').value.trim().toUpperCase();
+  if (!WEBAPP_URL) {
+    var wu = $('wurl').value.trim();
+    if (wu && !/^https:\/\//i.test(wu)) { $('err').textContent = 'Bağlantı adresi https:// ile başlamalıdır.'; return; }
+    st.u = wu;
+  }
+  if (!base()) { $('err').textContent = 'Lütfen bağlantı adresini yazın.'; return; }
+  if (!st.c) { $('err').textContent = 'Lütfen sakin kodunuzu yazın.'; return; }
+  store(); load();
+};
+$('code').onkeydown = function(e){ if (e.key === 'Enter') $('go').click(); };
+$('prev').onclick = function(){ Y--; render(); };
+$('next').onclick = function(){ Y++; render(); };
+$('today').onclick = function(){ Y = NY; render(); };
+$('refresh').onclick = load;
+$('print').onclick = function(){ try { window.print(); } catch (e) {} };
+$('logout').onclick = function(){ st.c = ''; st.cache = null; store(); showLogin(''); };
+$('fsm').onclick = function(){ st.fs = Math.max(0, st.fs - 1); applySize(); store(); };
+$('fsp').onclick = function(){ st.fs = Math.min(SIZES.length - 1, st.fs + 1); applySize(); store(); };
+load();
+
+// Çevrimdışı açılış için service worker (yalnızca https üzerinde çalışır)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function(){
+    try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch (e) {}
+  });
+}
+</script>
+</body>
+</html>
