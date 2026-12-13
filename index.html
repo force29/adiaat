@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Aidat Takip · SAKİN UYGULAMASI · sürüm 2026-12-13-r1 -->
+<!-- Aidat Takip · SAKİN UYGULAMASI · sürüm 2026-12-11-r1 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -121,6 +121,11 @@ input{font:inherit;font-size:max(16px,1rem);width:100%;min-height:3rem;padding:.
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+.ann{margin:.8rem 1.1rem 0;padding:.8rem 1rem;border-radius:1rem;border:2px solid var(--warn);background:var(--warn-bg);color:var(--warn)}
+.ann.gen{margin:0 0 1.1rem}
+.ann.me{border-color:var(--info);background:var(--info-bg);color:var(--info)}
+.ann b{display:block;font-size:.85rem;margin-bottom:.2rem}
+.ann p{margin:0;white-space:pre-line;font-size:1rem;line-height:1.45;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -186,6 +191,7 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fmt(n){ return (Math.round(n * 100) / 100).toLocaleString('tr-TR') + ' ₺'; }
 function fmtStamp(t){ if (!t) return ''; var d = new Date(t), p = function(n){ return String(n).padStart(2, '0'); }; return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' saat ' + p(d.getHours()) + '.' + p(d.getMinutes()); }
+function fmtDay(t){ if (!t) return ''; var d = new Date(t), p = function(n){ return String(n).padStart(2, '0'); }; return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear(); }
 function fmtDate(s){ return new Date(s + 'T00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); }
 function isDue(y, m){ return y < NY || (y === NY && m <= NM); }
 try { var sj = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sj) st = Object.assign(st, sj); } catch (e) {}
@@ -257,10 +263,12 @@ function render(){
   $('title').textContent = data.name || 'Aidat durumum';
   $('sub').textContent = 'Aidat ve ödeme durumunuz';
   var flats = data.flats || [];
-  $('view').innerHTML = flats.map(function(f){
+  var gaHtml = (data.ga && data.ga.t) ? '<div class="ann gen" role="note"><b>Duyuru · ' + esc(fmtDay(data.ga.d)) + '</b><p>' + esc(data.ga.t) + '</p></div>' : '';
+  $('view').innerHTML = gaHtml + (flats.map(function(f){
     var yr = f.years && f.years[String(Y)];
     var h = '<section class="card"><div class="card-h"><h2>' + esc((f.block ? f.block + ' · ' : '') + 'Daire ' + f.no) + '</h2>' + (f.owner ? '<p class="muted">' + esc(f.owner) + '</p>' : '') + '</div>'
-      + (f.lc ? '<p class="muted" style="margin:.5rem 1.1rem 0;font-size:.9rem">Son değişiklik tarihi: <b>' + esc(fmtStamp(f.lc)) + '</b></p>' : '');
+      + (f.lc ? '<p class="muted" style="margin:.5rem 1.1rem 0;font-size:.9rem">Son değişiklik tarihi: <b>' + esc(fmtStamp(f.lc)) + '</b></p>' : '')
+      + (f.an && f.an.t ? '<div class="ann me" role="note"><b>Yönetimden size not · ' + esc(fmtDay(f.an.d)) + '</b><p>' + esc(f.an.t) + '</p></div>' : '');
     if (!yr) return h + '<div class="empty">' + Y + ' yılı için kayıt bulunmuyor.</div></section>';
     var need = 0, paid = 0, lateMonths = 0, m;
     yr.need.forEach(function(x){ need += x; });
@@ -291,7 +299,7 @@ function render(){
       return '<li><div><b>' + esc(fmtDate(p.d)) + '</b><small>' + (p.m >= 0 ? MF[p.m] + ' ayı için' : 'Genel ödeme') + '</small></div><b>' + fmt(p.a) + '</b></li>';
     }).join('') + '</ul>' : '<div class="empty">' + Y + ' yılında kayıtlı ödemeniz yok.</div>';
     return h + '</section>';
-  }).join('') || '<div class="card"><div class="empty">Bu koda bağlı daire bulunamadı. Kodu yöneticinizle kontrol edin.</div></div>';
+  }).join('') || '<div class="card"><div class="empty">Bu koda bağlı daire bulunamadı. Kodu yöneticinizle kontrol edin.</div></div>');
 }
 
 $('go').onclick = function(){
