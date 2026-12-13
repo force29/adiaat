@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Aidat Takip · SAKİN UYGULAMASI · sürüm 2026-12-11-r1 -->
+<!-- Aidat Takip · SAKİN UYGULAMASI · sürüm 2026-12-13-r1 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -260,8 +260,8 @@ function render(){
   $('yw').hidden = false; $('foot').hidden = false; $('tools').hidden = false;
   $('year').textContent = Y;
   $('today').setAttribute('aria-pressed', Y === NY);
-  $('title').textContent = data.name || 'Aidat durumum';
-  $('sub').textContent = 'Aidat ve ödeme durumunuz';
+  $('title').textContent = data.name || 'Site aidat durumum';
+  $('sub').textContent = 'Site aidat ve ödeme durumunuz';
   var flats = data.flats || [];
   var gaHtml = (data.ga && data.ga.t) ? '<div class="ann gen" role="note"><b>Duyuru · ' + esc(fmtDay(data.ga.d)) + '</b><p>' + esc(data.ga.t) + '</p></div>' : '';
   $('view').innerHTML = gaHtml + (flats.map(function(f){
